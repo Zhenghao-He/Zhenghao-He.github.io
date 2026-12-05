@@ -754,23 +754,6 @@ footer.sticky-bottom {
         }
       }
 
-      .links {
-        a.btn {
-          color: var(--global-text-color);
-          border: 1px solid var(--global-text-color);
-          padding-left: 1rem;
-          padding-right: 1rem;
-          padding-top: 0.25rem;
-          padding-bottom: 0.25rem;
-          margin-left: 0;
-
-          &:hover {
-            color: var(--global-theme-color);
-            border-color: var(--global-theme-color);
-          }
-        }
-      }
-
       .badges {
         padding-bottom: 0.5rem;
         span {
@@ -1170,4 +1153,217 @@ swiper-container {
 // Add extra spacing for selected papers section
 .selected-papers-section {
   margin-top: 4rem !important; // Extra spacing between news and selected publications
+}
+
+// Publication list: generous figures, compact metadata, and icon links.
+.publications ol.bibliography li {
+  margin-bottom: 1rem;
+
+  .publication-row {
+    display: grid;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .publication-row--text-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .publication-media {
+    min-width: 0;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      // Match the proportions of the PAIR and EMNLP previews.
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      object-position: center;
+      background: var(--global-code-bg-color);
+      border: 1px solid var(--global-divider-color);
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  .publication-content {
+    min-width: 0;
+  }
+
+  .title {
+    font-size: 1.05rem;
+    line-height: 1.4;
+    font-weight: 650;
+    margin-bottom: 0.4rem;
+  }
+
+  .author {
+    font-size: 0.9rem;
+    line-height: 1.65;
+
+    a {
+      color: var(--global-text-color-light);
+      border-bottom: 0;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--global-theme-color);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    a.author-self {
+      color: var(--global-text-color);
+      font-weight: 650;
+    }
+  }
+
+  .publication-venue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .publication-highlight {
+    color: var(--global-theme-color);
+    font-size: 0.8rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.7rem;
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      padding: 6px 9px;
+      border: 0;
+      border-radius: 999px;
+      background: #363636;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      text-transform: none;
+      text-decoration: none;
+      box-shadow: none;
+      transition:
+        background-color 0.15s ease,
+        transform 0.15s ease;
+
+      i {
+        font-size: 0.85rem;
+        width: 0.9rem;
+        text-align: center;
+      }
+
+      // Global span colors must not override the button's foreground color.
+      span,
+      i {
+        color: inherit;
+      }
+
+      .github-star-count {
+        margin-left: 2px;
+        padding-left: 6px;
+        border-left: 1px solid rgba(255, 255, 255, 0.35);
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+      }
+
+      &:hover {
+        color: #fff;
+        background: #111;
+        border-color: #111;
+        transform: translateY(-1px);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--global-theme-color);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .publication-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publications ol.bibliography li .links .btn {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.profile img.profile-square {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.internship-highlight {
+  background: #fff1b8;
+  color: #9c3023;
+  padding: 0.12em 0.25em;
+  line-height: 1.7;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+html[data-theme="dark"] .internship-highlight {
+  background: #514321;
+  color: #ffe5a0;
+}
+
+.selected-publications-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+
+  .publication-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+
+    span {
+      color: var(--global-text-color-light);
+    }
+
+    a {
+      color: var(--global-theme-color);
+    }
+  }
 }

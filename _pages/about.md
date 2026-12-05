@@ -7,7 +7,7 @@ subtitle: Ph.D. Student | The University of Virginia
 profile:
   align: right
   image: sakura_1_1.jpg
-  image_circular: true # crops the image to make it circular
+  image_circular: false # square portrait
   more_info: >
     <p></p>
     <p></p>
@@ -22,4 +22,4 @@ I am a third year Ph.D. student at the [University of Virginia](https://www.virg
 
 You can find my CV [here](../assets/pdf/Zhenghao He_CV.pdf). If you are interested in my work, please feel free to drop me an [email](mailto://zhenghao@virginia.edu).
 
-<strong style="color: #d62728;">I am currently looking for research internship opportunities for Summer 2027. If you think my background could be a good fit for your team, please feel free to reach out via email!</strong>
+<strong class="internship-highlight">I am currently looking for research internship opportunities for Summer 2027. If you think my background could be a good fit for your team, please feel free to reach out via email!</strong>

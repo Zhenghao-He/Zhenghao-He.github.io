@@ -1,86 +1,28 @@
 ---
 ---
-<div class="row" style="{% if site.enable_publication_thumbnails %}display: flex; align-items: flex-start;{% endif %}">
+<div class="publication-row{% unless site.enable_publication_thumbnails %} publication-row--text-only{% endunless %}">
   {% if site.enable_publication_thumbnails %}
-    <div class="col-sm-4 {% if entry.preview %}preview{% else %}abbr{% endif %}" style="padding-right: 15px;">
+    <div class="publication-media">
       {% if entry.preview %}
-        <div
-          style="position: relative; width: 100%; padding-bottom: 66.67%; overflow: hidden; border-radius: 8px; background-color: #f8f9fa;"
-          class="z-depth-1"
-        >
-          {% if entry.preview contains '://' %}
-            <img
-              class="preview"
-              src="{{ entry.preview }}"
-              style="position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 8px;"
-            >
-          {% else %}
-            {% assign entry_path = entry.preview | prepend: '/assets/img/publication_preview/' %}
-            <img
-              class="preview"
-              src="{{ entry_path | relative_url }}"
-              style="position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 8px;"
-              alt="{{ entry.preview }}"
-            >
-          {% endif %}
-          <!-- Conference/Journal badge -->
-          {% if entry.booktitle %}
-            {% if entry.booktitle contains '(' and entry.booktitle contains ')' %}
-              {% assign venue_name = entry.booktitle | split: '(' | last | split: ')' | first | strip %}
-              {% if venue_name == '' %}
-                {% assign venue_name = 'arXiv' %}
-              {% endif %}
-            {% else %}
-              {% assign venue_name = 'arXiv' %}
-            {% endif %}
-          {% elsif entry.journal %}
-            {% assign venue_name = entry.journal %}
-          {% elsif entry.series %}
-            {% assign venue_name = entry.series %}
-          {% elsif entry.arxiv %}
-            {% assign venue_name = 'arXiv' %}
-          {% else %}
-            {% assign venue_name = 'arXiv' %}
-          {% endif %}
-          <div style="position: absolute; top: 8px; left: 8px; background-color: #007bff; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">
-            {{ venue_name | raw }}
-          </div>
-        </div>
+        {% assign entry_path = entry.preview %}
+        {% unless entry.preview contains '://' %}
+          {% assign entry_path = entry.preview | prepend: '/assets/img/publication_preview/' | relative_url %}
+        {% endunless %}
+        <img src="{{ entry_path }}" alt="Figure for {{ entry.title | escape }}" loading="lazy" decoding="async">
       {% elsif entry.abbr %}
-        {% if site.data.venues[entry.abbr] %}
-          {% assign venue_style = null %}
-          {% if site.data.venues[entry.abbr].color != blank %}
-            {% assign venue_style = site.data.venues[entry.abbr].color | prepend: 'style="background-color:' | append: '"' %}
-          {% endif %}
-          <abbr
-            class="badge"
-            {% if venue_style %}
-              {{ venue_style }}
-            {% endif %}
-            ><a href="{{site.data.venues[entry.abbr].url}}">{{ entry.abbr }}</a></abbr
-          >
-        {% else %}
-          <abbr class="badge">{{ entry.abbr }}</abbr>
-        {% endif %}
+        <span class="publication-placeholder">{{ entry.abbr }}</span>
       {% endif %}
     </div>
   {% endif %}
 
   <!-- Entry bib key -->
-  <div id="{{entry.key}}" class="{% if site.enable_publication_thumbnails %}col-sm-8{% else %}col-sm-10{% endif %}">
+  <div id="{{entry.key}}" class="publication-content">
     <div>
       <!-- Title -->
       <div class="title">{{ entry.title }}</div>
       <!-- Author -->
       <div class="author">
-        {% assign author_array_size = entry.author_array | size %}
-
-        {% assign author_array_limit = author_array_size %}
-        {% if site.max_author_limit and author_array_size > site.max_author_limit %}
-          {% assign author_array_limit = site.max_author_limit %}
-        {% endif %}
-
-        {%- for author in entry.author_array limit: author_array_limit -%}
+        {%- for author in entry.author_array -%}
           {% assign author_is_self = false %}
           {%- assign author_last_name = author.last | remove: '¶' | remove: '&' | remove: '*' | remove: '†' | remove: '^' -%}
           {% if site.scholar.last_name contains author_last_name %}
@@ -101,13 +43,13 @@
 
           {%- if forloop.length > 1 -%}
             {% if forloop.first == false %},&nbsp;{% endif %}
-            {%- if forloop.last and author_array_limit == author_array_size %}and&nbsp;{% endif -%}
+            {%- if forloop.last %}and&nbsp;{% endif -%}
           {% endif %}
           {%- if author_is_self -%}
-            <em>
+            <a class="author-self" href="{{ "/" | relative_url }}">
               {{- author.first }}
               {{ author.last -}}
-            </em>
+            </a>
           {%- else -%}
             {%- if coauthor_url -%}
               <a href="{{coauthor_url}}">
@@ -120,127 +62,118 @@
             {% endif %}
           {%- endif -%}
         {% endfor %}
-        {%- assign more_authors = author_array_size | minus: author_array_limit -%}
-
-        {%- assign more_authors_hide = more_authors | append: ' more author' -%}
-        {% if more_authors > 0 %}
-          {%- if more_authors > 1 -%}
-            {% assign more_authors_hide = more_authors_hide | append: 's' %}
-          {%- endif -%}
-          {% assign more_authors_show = '' %}
-          {%- for author in entry.author_array offset: author_array_limit -%}
-            {% assign more_authors_show = more_authors_show | append: author.first | append: ' ' | append: author.last %}
-            {% unless forloop.last %}
-              {% assign more_authors_show = more_authors_show | append: ', ' %}
-            {% endunless %}
-          {%- endfor -%}
-          , and
-          <span
-            class="more-authors"
-            title="click to view {{more_authors_hide}}"
-            onclick="
-                var element = $(this);
-                element.attr('title', '');
-                var more_authors_text = element.text() == '{{more_authors_hide}}' ? '{{more_authors_show}}' : '{{more_authors_hide}}';
-                var cursorPosition = 0;
-                var textAdder = setInterval(function(){
-                  element.text(more_authors_text.substring(0, cursorPosition + 1));
-                  if (++cursorPosition == more_authors_text.length){
-                    clearInterval(textAdder);
-                  }
-              }, '{{site.more_authors_animation_delay}}');
-            "
-          >
-            {{- more_authors_hide -}}
-          </span>
-        {% endif %}
       </div>
 
-      <!-- Journal/Book title and date -->
-      {% assign proceedings = 'inproceedings,incollection' | split: ',' %}
-      {% assign thesis = 'thesis,mastersthesis,phdthesis' | split: ',' %}
-      {% if entry.type == 'article' %}
-        {% capture entrytype %}<em>{{entry.journal}}</em>{% endcapture %}
-      {% elsif proceedings contains entry.type %}
-        {% capture entrytype %}<em>In {{entry.booktitle}}</em> {% endcapture %}
-      {% elsif thesis contains entry.type %}
-        {% capture entrytype %}<em>{{entry.school}}</em> {% endcapture %}
-      {% else %}
-        {% capture entrytype %}{% endcapture %}
+      <!-- Keep full bibliographic titles in the data; show the short venue here. -->
+      {% assign venue_name = entry.abbr | default: entry.booktitle | default: entry.journal | default: entry.school %}
+      {% if venue_name contains '(' and venue_name contains ')' %}
+        {% assign venue_name = venue_name | split: '(' | last | split: ')' | first | strip %}
       {% endif %}
-      {% if entry.month %}
-        {% capture entrymonth %}{{ " " }}{{ entry.month | capitalize }}{% endcapture %}
-      {% endif %}
-      {% if entry.year %}
-        {% capture entryyear %}{{ " " }}{{entry.year}}{% endcapture %}
-      {% endif %}
-      {% assign entrytype_text = entrytype | strip_html | strip %}
-      {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and entryyear != "" %}, {% endif %}{{ entrymonth }}{{ entryyear }}{% endcapture %}
-      <div class="periodical">
-        {{ periodical | strip }}
+      <div class="periodical publication-venue">
+        <span>
+          {{- venue_name -}}
+          {%- if entry.year %} {{ entry.year }}{% endif -%}
+        </span>
+        {% if entry.booktitle contains 'Oral Presentation' -%}
+          <span class="publication-highlight">Oral</span>
+        {%- endif %}
       </div>
-      <div class="periodical">
-        {{ entry.note | strip }}
-      </div>
+      {% if entry.note and entry.note != 'To appear' %}
+        <div class="periodical">{{ entry.note }}</div>
+      {% endif %}
     </div>
 
     <!-- Links/Buttons -->
     <div class="links">
       {% if entry.abstract %}
-        <a class="abstract btn btn-sm z-depth-0" role="button">Abs</a>
+        <button type="button" class="abstract btn btn-sm z-depth-0" aria-expanded="false">
+          <i class="fa-solid fa-align-left" aria-hidden="true"></i><span>Abstract</span>
+        </button>
       {% endif %}
       {% if entry.arxiv %}
-        <a href="http://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" role="button">arXiv</a>
+        <a href="https://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" role="button"
+          ><i class="ai ai-arxiv" aria-hidden="true"></i><span>arXiv</span></a
+        >
       {% endif %}
       {% if entry.bibtex_show %}
-        <a class="bibtex btn btn-sm z-depth-0" role="button">Bib</a>
+        <button type="button" class="bibtex btn btn-sm z-depth-0" aria-expanded="false">
+          <i class="fa-solid fa-quote-right" aria-hidden="true"></i><span>Bib</span>
+        </button>
       {% endif %}
       {% if entry.html %}
         {% if entry.html contains '://' %}
-          <a href="{{ entry.html }}" class="btn btn-sm z-depth-0" role="button">HTML</a>
+          <a href="{{ entry.html }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-solid fa-file-code" aria-hidden="true"></i><span>HTML</span></a
+          >
         {% else %}
-          <a href="{{ entry.html | prepend: '/assets/html/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">HTML</a>
+          <a href="{{ entry.html | prepend: '/assets/html/' | relative_url }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-solid fa-file-code" aria-hidden="true"></i><span>HTML</span></a
+          >
         {% endif %}
       {% endif %}
       {% if entry.pdf %}
         {% if entry.pdf contains '://' %}
-          <a href="{{ entry.pdf }}" class="btn btn-sm z-depth-0" role="button">PDF</a>
+          <a href="{{ entry.pdf }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-regular fa-file-pdf" aria-hidden="true"></i><span>PDF</span></a
+          >
         {% else %}
-          <a href="{{ entry.pdf | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">PDF</a>
+          <a href="{{ entry.pdf | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-regular fa-file-pdf" aria-hidden="true"></i><span>PDF</span></a
+          >
         {% endif %}
       {% endif %}
       {% if entry.supp %}
         {% if entry.supp contains '://' %}
-          <a href="{{ entry.supp }}" class="btn btn-sm z-depth-0" role="button">Supp</a>
+          <a href="{{ entry.supp }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-solid fa-paperclip" aria-hidden="true"></i><span>Supp</span></a
+          >
         {% else %}
-          <a href="{{ entry.supp | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">Supp</a>
+          <a href="{{ entry.supp | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-solid fa-paperclip" aria-hidden="true"></i><span>Supp</span></a
+          >
         {% endif %}
       {% endif %}
       {% if entry.video %}
-        <a class="abstract btn btn-sm z-depth-0" role="button">Video</a>
+        <button type="button" class="abstract btn btn-sm z-depth-0" aria-expanded="false">
+          <i class="fa-solid fa-play" aria-hidden="true"></i><span>Video</span>
+        </button>
       {% endif %}
       {% if entry.blog %}
-        <a href="{{ entry.blog }}" class="btn btn-sm z-depth-0" role="button">Blog</a>
+        <a href="{{ entry.blog }}" class="btn btn-sm z-depth-0" role="button"
+          ><i class="fa-solid fa-pen-nib" aria-hidden="true"></i><span>Blog</span></a
+        >
       {% endif %}
       {% if entry.code %}
-        <a href="{{ entry.code }}" class="btn btn-sm z-depth-0" role="button">Code</a>
+        <a href="{{ entry.code }}" class="btn btn-sm z-depth-0" data-github-stars role="button"
+          ><i class="fa-brands fa-github" aria-hidden="true"></i><span>GitHub</span></a
+        >
       {% endif %}
       {% if entry.poster %}
         {% if entry.poster contains '://' %}
-          <a href="{{ entry.poster }}" class="btn btn-sm z-depth-0" role="button">Poster</a>
+          <a href="{{ entry.poster }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-regular fa-image" aria-hidden="true"></i><span>Poster</span></a
+          >
         {% else %}
-          <a href="{{ entry.poster | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">Poster</a>
+          <a href="{{ entry.poster | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-regular fa-image" aria-hidden="true"></i><span>Poster</span></a
+          >
         {% endif %}
       {% endif %}
       {% if entry.slides %}
         {% if entry.slides contains '://' %}
-          <a href="{{ entry.slides }}" class="btn btn-sm z-depth-0" role="button">Slides</a>
+          <a href="{{ entry.slides }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Slides</span></a
+          >
         {% else %}
-          <a href="{{ entry.slides | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">Slides</a>
+          <a href="{{ entry.slides | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button"
+            ><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Slides</span></a
+          >
         {% endif %}
       {% endif %}
       {% if entry.website %}
-        <a href="{{ entry.website }}" class="btn btn-sm z-depth-0" role="button">Website</a>
+        <a href="{{ entry.website }}" class="btn btn-sm z-depth-0" role="button"
+          ><i class="fa-solid fa-globe" aria-hidden="true"></i><span>Website</span></a
+        >
       {% endif %}
     </div>
     {% if site.enable_publication_badges %}
@@ -274,7 +207,7 @@
               class="__dimensions_badge_embed__"
               {% if entry.doi %}
                 data-doi="{{ entry.doi }}"
-              {% else %}
+              {% elsif entry.pmid %}
                 data-pmid="{{ entry.pmid }}"
               {% else %}
                 data-id="{{ entry.dimensions }}"

@@ -22,8 +22,7 @@ layout: default
           {% if page.profile.image_circular %}
             {% assign profile_image_class = 'img-fluid z-depth-1 rounded-circle' %}
           {% else %}
-            {% assign profile_image_class = 'img-fluid z-depth-1
-      rounded' %}
+            {% assign profile_image_class = 'img-fluid profile-square' %}
           {% endif %}
           {% capture sizes %}(min-width: {{site.max_width}}) {{ site.max_width | minus: 30 | times: 0.3}}px, (min-width: 576px)
       30vw, 95vw"{% endcapture %}
@@ -59,9 +58,18 @@ layout: default
     <!-- Selected papers -->
     {% if page.selected_papers %}
       <div class="selected-papers-section mt-5">
-        <h2>
-          <a href="{{ '/publications/' | relative_url }}" style="color: inherit">selected publications</a>
-        </h2>
+        <div class="selected-publications-heading">
+          <h2><a href="{{ '/publications/' | relative_url }}" style="color: inherit">Selected Publications</a></h2>
+          <div class="publication-legend">
+            <span><sup>*</sup>Equal contribution</span>
+            <span aria-hidden="true">·</span>
+            <span><sup>†</sup>Equal advising</span>
+            {% if site.scholar_userid %}
+              <span aria-hidden="true">·</span>
+              <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}">Full list on Google Scholar</a>
+            {% endif %}
+          </div>
+        </div>
         {% include selected_papers.liquid %}
       </div>
     {% endif %}

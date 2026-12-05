@@ -32,3 +32,23 @@
 "planck":
   - firstname: ["Max"]
     url: https://en.wikipedia.org/wiki/Max_Planck
+
+"liu":
+  - firstname: ["Bohan"]
+    url: https://bohanliu.com/
+
+"xiong":
+  - firstname: ["Guangzhi"]
+    url: https://gzxiong.github.io/
+
+"sinha":
+  - firstname: ["Sanchit"]
+    url: https://sanchitsinha.com/
+
+"wang":
+  - firstname: ["Boyang"]
+    url: https://kiteretsu77.github.io/BoyangWang/
+
+"ye":
+  - firstname: ["Wenqian"]
+    url: https://wenqian-ye.github.io/
