@@ -1159,6 +1159,13 @@ swiper-container {
 .publications ol.bibliography li {
   margin-bottom: 1rem;
 
+  &:hover .title {
+    color: var(--global-theme-color);
+  }
+  &:hover .publication-media img {
+    border-color: var(--global-theme-color);
+  }
+
   .publication-row {
     display: grid;
     grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
@@ -1242,18 +1249,19 @@ swiper-container {
     gap: 0.45rem;
     margin-top: 0.7rem;
 
-    .btn {
+    a.btn,
+    button.btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       margin: 0;
       padding: 6px 9px;
-      border: 0;
+      border: 1px solid var(--global-divider-color);
       border-radius: 999px;
-      background: #363636;
-      color: #fff;
+      background: var(--global-bg-color) !important;
+      color: var(--global-text-color) !important;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 400 !important;
       line-height: 1;
       white-space: nowrap;
       text-transform: none;
@@ -1278,15 +1286,15 @@ swiper-container {
       .github-star-count {
         margin-left: 2px;
         padding-left: 6px;
-        border-left: 1px solid rgba(255, 255, 255, 0.35);
+        border-left: 1px solid var(--global-divider-color);
         font-weight: 400;
         font-variant-numeric: tabular-nums;
       }
 
       &:hover {
-        color: #fff;
-        background: #111;
-        border-color: #111;
+        color: var(--global-theme-color) !important;
+        background: var(--global-accent-bg) !important;
+        border-color: var(--global-theme-color) !important;
         transform: translateY(-1px);
       }
 
@@ -1324,17 +1332,12 @@ swiper-container {
 }
 
 .internship-highlight {
-  background: #fff1b8;
-  color: #9c3023;
+  background: var(--global-accent-bg);
+  color: var(--global-theme-color);
   padding: 0.12em 0.25em;
   line-height: 1.7;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-}
-
-html[data-theme="dark"] .internship-highlight {
-  background: #514321;
-  color: #ffe5a0;
 }
 
 .selected-publications-heading {
@@ -1365,5 +1368,17 @@ html[data-theme="dark"] .internship-highlight {
     a {
       color: var(--global-theme-color);
     }
+  }
+}
+
+.research-index {
+  font-family: var(--global-mono-font);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--global-text-color-light);
+  margin: -0.25rem 0 1.5rem;
+  span {
+    color: var(--global-theme-color);
+    margin: 0 0.35em;
   }
 }

@@ -72,7 +72,7 @@
       <div class="periodical publication-venue">
         <span>
           {{- venue_name -}}
-          {%- if entry.year %} {{ entry.year }}{% endif -%}
+          {%- if entry.year %} · {{ entry.year }}{% endif -%}
         </span>
         {% if entry.booktitle contains 'Oral Presentation' -%}
           <span class="publication-highlight">Oral</span>
